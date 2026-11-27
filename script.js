@@ -100,7 +100,7 @@ function saveDowntimeRecords() {
 }
 
 function saveTargets() {
-  localStorage.setItem(targetStorageKey, JSON.stringify(targetsByJourney));
+  localStorage.setItem(targgitetStorageKey, JSON.stringify(targetsByJourney));
 }
 
 function formatTime(hour) {
@@ -125,16 +125,18 @@ function getDefectLabel(type) {
 
 function renderAnalysis(entries) {
   const summary = productionCalculations.calculateJourneySummary(entries);
-  const defectBreakdown = productionCalculations.calculateDefectBreakdown(entries);
+  const defectBreakdown =
+    productionCalculations.calculateDefectBreakdown(entries);
   const defectList = document.querySelector("#defect-list");
   const hourBandList = document.querySelector("#hour-band-list");
   const highlight = document.querySelector("#turno-highlight");
 
   if (!defectBreakdown.length) {
     defectList.innerHTML = '<li class="empty-state">Sin scrap registrado</li>';
-    highlight.textContent = summary.total > 0
-      ? `Calidad estable en ${summary.total.toLocaleString("es")} piezas registradas.`
-      : "Sin producción registrada";
+    highlight.textContent =
+      summary.total > 0
+        ? `Calidad estable en ${summary.total.toLocaleString("es")} piezas registradas.`
+        : "Sin producción registrada";
     hourBandList.innerHTML = Array.from({ length: 8 }, (_, index) => {
       const entry = entries[index];
       const total = entry ? entry.good + entry.scrap : 0;
@@ -203,13 +205,17 @@ function renderAnalysis(entries) {
 }
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character]);
+  return String(value).replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character],
+  );
 }
 
 function formatDuration(minutes) {
@@ -222,8 +228,9 @@ function formatDuration(minutes) {
 function renderDowntime() {
   const records = getDowntimeRecords();
   const summary = productionCalculations.calculateDowntimeSummary(records);
-  document.querySelector("#downtime-total").textContent =
-    formatDuration(summary.totalMinutes);
+  document.querySelector("#downtime-total").textContent = formatDuration(
+    summary.totalMinutes,
+  );
   document.querySelector("#downtime-count").textContent =
     `${summary.count} ${summary.count === 1 ? "evento" : "eventos"}`;
   const causeSummary = document.querySelector("#downtime-cause-summary");
@@ -240,7 +247,8 @@ function renderDowntime() {
   causeSummary.hidden = summary.byReason.length === 0;
 
   if (!records.length) {
-    downtimeList.innerHTML = '<li class="empty-state">Sin paros registrados</li>';
+    downtimeList.innerHTML =
+      '<li class="empty-state">Sin paros registrados</li>';
     return;
   }
 
@@ -251,9 +259,10 @@ function renderDowntime() {
         record.endTime,
       );
       if (duration === null) return "";
-      const reason = productionCalculations.downtimeReasons.find(
-        (option) => option.value === record.reason,
-      )?.label || "Otro";
+      const reason =
+        productionCalculations.downtimeReasons.find(
+          (option) => option.value === record.reason,
+        )?.label || "Otro";
       const additionalInfo = [record.responsible, record.details]
         .filter(Boolean)
         .map(escapeHtml)
@@ -309,8 +318,12 @@ function renderGoal(entries, good) {
     progressBar.setAttribute("aria-valuenow", "0");
   } else {
     const percent = performance.percentage;
-    progressCard.dataset.state = performance.achieved ? "achieved" : "in-progress";
-    status.textContent = performance.achieved ? "Meta alcanzada" : "En progreso";
+    progressCard.dataset.state = performance.achieved
+      ? "achieved"
+      : "in-progress";
+    status.textContent = performance.achieved
+      ? "Meta alcanzada"
+      : "En progreso";
     document.querySelector("#target-detail").textContent = performance.achieved
       ? `Meta superada por ${(good - validTarget).toLocaleString("es")} piezas.`
       : `Faltan ${performance.remaining.toLocaleString("es")} piezas buenas.`;
@@ -323,9 +336,9 @@ function renderGoal(entries, good) {
   }
 
   const defect = productionCalculations.calculateDefectBreakdown(entries)[0];
-  const downtime = productionCalculations.calculateDowntimeSummary(
-    getDowntimeRecords(),
-  ).byReason[0];
+  const downtime =
+    productionCalculations.calculateDowntimeSummary(getDowntimeRecords())
+      .byReason[0];
   const highlights = [];
   if (defect) {
     highlights.push(
